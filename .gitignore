@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+.tools/
+.data/
+.agents/
+.cache/
+__pycache__/
+*.py[cod]
