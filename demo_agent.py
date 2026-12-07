@@ -1,15 +1,11 @@
-import os
 import json
 import ast
 import math
 import operator
 import subprocess
 from datetime import datetime
-from dotenv import load_dotenv
 from openai import OpenAI
-
-load_dotenv()
-client = OpenAI()
+from model_config import get_model_config
 
 # --- 工具 1：获取 Mac 磁盘剩余空间 ---
 def get_mac_disk_usage():
@@ -136,6 +132,13 @@ available_functions = {
 }
 
 def run_agent_turn(history: list[dict[str, str]]) -> tuple[str, list[str]]:
+    model_config = get_model_config()
+    if not model_config["api_key"]:
+        raise ValueError("请先在“模型配置”页面填写 API Key。")
+    client_options = {"api_key": model_config["api_key"]}
+    if model_config["base_url"]:
+        client_options["base_url"] = model_config["base_url"]
+    client = OpenAI(**client_options)
     messages = [
         {
             "role": "system",
@@ -150,7 +153,7 @@ def run_agent_turn(history: list[dict[str, str]]) -> tuple[str, list[str]]:
     events = []
     for _ in range(8):
         response = client.chat.completions.create(
-            model=os.getenv("MODEL_NAME", "qwen-plus"),
+            model=model_config["model_name"],
             messages=messages,
             tools=tools,
         )
